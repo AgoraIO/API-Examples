@@ -1214,6 +1214,10 @@ struct AudioVolumeInformation {
  */
 class ILocalUserObserver {
  public:
+  /**
+   * The bitmask of streams published by a remote user.
+   * @technical preview
+   */
   enum USER_STREAMS_BITMASK {
     USER_STREAMS_BITMASK_AUDIO = 1 << 0,
     USER_STREAMS_BITMASK_VIDEO_LOW = 1 << 1,
@@ -1603,6 +1607,7 @@ class ILocalUserObserver {
    * @param uid The uid of the remote user.
    * @param streams The remote user published streams in bitmask.
    *                See #USER_STREAMS_BITMASK.
+   * @technical preview
    */
   virtual void onUserStreamsChanged(user_id_t userId, uint32_t streams) {}
 

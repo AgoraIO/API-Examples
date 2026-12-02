@@ -247,9 +247,25 @@ class ILocalAudioTrackObserver {
   /**
    * Occurs when the error of a local audio track occurs.
    *
+   * @technical preview
+   *
    * @param errorCode The error code of the local audio track.
    */
   virtual void onLocalAudioTrackError(int errorCode) = 0;
+
+  /**
+   * Occurs when the per-channel publish volume of a local audio track is available.
+   *
+   * @technical preview
+   *
+   * This callback is invoked only after volume indication is enabled for the track. The SDK owns
+   * info, and the pointer is valid only for the duration of this callback.
+   *
+   * @param info The volume information. See AudioTrackVolumeInfo.
+   */
+  virtual void onLocalAudioTrackVolumeIndication(const AudioTrackVolumeInfo* info) {
+    (void)info;
+  }
 };
 
 /**
