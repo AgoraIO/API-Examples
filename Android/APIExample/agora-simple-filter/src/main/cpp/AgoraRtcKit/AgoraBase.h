@@ -92,6 +92,7 @@
 #endif
 
 #define INVALID_DISPLAY_ID (-2)
+#define MAX_AUDIO_CHANNELS (8)
 
 namespace agora {
 namespace util {
@@ -294,6 +295,7 @@ enum CHANNEL_PROFILE_TYPE {
 
 /**
  * The channel types.
+ * @technical preview
  */
 enum CHANNEL_TYPE {
   /**
@@ -646,7 +648,8 @@ enum ERROR_CODE_TYPE {
    */
   ERR_SIZE_TOO_LARGE = 114,
   /**
-   * 115: The data bitrate exceeds 6 KB/s when calling the `sendStreamMessage` method.
+   * 115: The data bitrate exceeds the data stream bitrate limit when calling the `sendStreamMessage`
+   * method.
    */
   ERR_BITRATE_LIMIT = 115,
   /**
@@ -845,31 +848,45 @@ enum ERROR_CODE_TYPE {
   ERR_VIDEOEFFECT_INVALID_BUNDLE_PATH = 1707,
   /**
    * 2007: Audio Device Module: An error occurs in starting the application loopback.
+   *
+   * @technical preview
    */
   ERR_ADM_APPLICATION_LOOPBACK = 2007,
   /**
    * 2008: Audio Device Module: The application loopback was stopped unexpectedly, typically due to the application exiting or the user disabling loopback.
+   *
+   * @technical preview
    */
   ERR_ADM_APPLICATION_LOOPBACK_STOPPED = 2008,
   /**
    * 2009: Audio Device Module: An error occurred while starting the system loopback. 
    * This may be due to system restrictions, device conflicts, or other internal errors.
+   *
+   * @technical preview
    */
   ERR_ADM_SYSTEM_LOOPBACK = 2009,
   /**
    * 2010: Audio Device Module: The system loopback was stopped unexpectedly, typically due to the user disabling loopback or a system error occurred.
+   *
+   * @technical preview
    */
   ERR_ADM_SYSTEM_LOOPBACK_STOPPED = 2010,
   /**
    * 2011: Audio Device Module: No permission to start the loopback.
+   *
+   * @technical preview
    */
   ERR_ADM_LOOPBACK_NO_PERMISSION = 2011,
   /**
    * 2012: Audio Device Module: Silent detected in loopback.
+   *
+   * @technical preview
     */
   ERR_ADM_LOOPBACK_SILENT_DETECTED = 2012,
   /**
    * 2013: Audio Device Module: Silent recovered in loopback.
+   *
+   * @technical preview
    */
   ERR_ADM_LOOPBACK_SILENT_RECOVERED = 2013,
 };
@@ -4561,13 +4578,16 @@ enum CONNECTION_STATE_TYPE {
    */
   CONNECTION_STATE_RECONNECTING = 4,
   /**
-   * 5: The SDK fails to connect to the Agora edge server or join the channel. This state indicates
-   * that the SDK stops trying to rejoin the channel. You must call `leaveChannel()` to leave the
-   * channel.
-   * - You can call `joinChannel(const char* token, const char* channelId, uid_t uid, const
-   * ChannelMediaOptions& options)` to rejoin the channel.
-   * - If the SDK is banned from joining the channel by the Agora edge server through the RESTful API,
-   * the SDK triggers the `onConnectionStateChanged` callback.
+   * 5: The SDK fails to connect to the Agora edge server or join the channel and stops reconnecting.
+   * The reason reported by `onConnectionStateChanged` can vary when the user is kicked by the
+   * server, the token expires, or authentication fails, but the recovery flow is the same:
+   * - For `joinChannel`, call `leaveChannel()`, wait until CONNECTION_STATE_DISCONNECTED(1) is
+   * reported, and then call `joinChannel` with a valid new token. If you do not leave the channel
+   * first, `joinChannel` returns ERR_JOIN_CHANNEL_REJECTED(-17).
+   * - For `joinChannelEx`, call `leaveChannelEx` for the corresponding `RtcConnection`, wait until
+   * that connection enters CONNECTION_STATE_DISCONNECTED(1), and then call `joinChannelEx` with a
+   * valid new token. To clear only that connection, use `leaveChannelEx`; calling `leaveChannel`
+   * leaves all joined channels.
    */
   CONNECTION_STATE_FAILED = 5,
 };
@@ -6204,28 +6224,68 @@ struct AudioTrackConfig {
   AudioTrackConfig() : enableLocalPlayback(true),enableAudioProcessing(false) {}
 };
 
-/** The type of loopback audio source mode
-*/
+/**
+ * The type of loopback audio source mode
+ *
+ * @technical preview
+ */
 enum LOOPBACK_AUDIO_TRACK_TYPE {
-  /** 
+  /**
    * 0: loopback the whole system
    */
   LOOPBACK_SYSTEM = 0,
-  /** 
+  /**
    * 1: loopback the whole system exclude self
    */
   LOOPBACK_SYSTEM_EXCLUDE_SELF = 1,
-  /** 
+  /**
    * 2: loopback the specific application
    */
   LOOPBACK_APPLICATION = 2,
-  /** 
+  /**
    * 3: loopback the specific process
    */
   LOOPBACK_PROCESS = 3,
 };
 
-/** Defines options for a custom loopback audio track. */
+/** The volume information of an audio track. */
+struct AudioTrackVolumeInfo {
+  /** The number of valid entries in levels. */
+  int channelCount;
+
+  /**
+   * The publish channel volumes in the range [0, 255]. Only the first channelCount entries are
+   * valid.
+   */
+  int levels[MAX_AUDIO_CHANNELS];
+};
+
+/** The per-track observer for audio tracks. */
+class IAudioTrackObserver {
+ public:
+  virtual ~IAudioTrackObserver() {}
+
+  /**
+   * Occurs when the publish channel volumes of an audio track are available.
+   *
+   * The SDK invokes this callback at the interval configured by
+   * IMediaEngine::enableAudioTrackVolumeIndication().
+   *
+   * @param trackId The audio track ID.
+   * @param volumeInfo The volume information. This pointer is valid only for the duration of the
+   * callback.
+   */
+  virtual void onAudioTrackVolumeIndication(track_id_t trackId, const AudioTrackVolumeInfo* volumeInfo) {
+    (void)trackId;
+    (void)volumeInfo;
+  }
+};
+
+/**
+ * Defines options for a custom loopback audio track.
+ *
+ * @technical preview
+ */
 struct LoopbackAudioTrackConfig {
   /**
    * Specifies the loopback source type.
@@ -6235,7 +6295,7 @@ struct LoopbackAudioTrackConfig {
   LOOPBACK_AUDIO_TRACK_TYPE loopbackType;
 
   /**
-   * Initial playback volume for the loopback audio, valid in the range [0, 400].
+   * Initial publish volume for the loopback audio, valid in the range [0, 400].
    * 0: mute; 100: original volume; 400: maximum amplified volume.
    * Default is 100.
    */

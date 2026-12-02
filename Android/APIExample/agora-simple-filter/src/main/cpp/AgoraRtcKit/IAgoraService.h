@@ -659,6 +659,8 @@ class IAgoraService {
   /**
    * Creates a local audio track object with the recording device source and returns the pointer.
    *
+   * @technical preview
+   *
    * Once created, this track can be used to send audio data got from a recording device.
    * @param audioSource The pointer to the recording device source. See \ref agora::rtc::IRecordingDeviceSource "IRecordingDeviceSource".
    * @param enableAec Whether enable audio echo cancellation for loopback recording. If loopback

@@ -157,6 +157,7 @@ struct RtcConnectionConfiguration {
 
   /**
    * Indicates the connection type.
+   * @technical preview
    */
   CHANNEL_TYPE channelType;
 
@@ -413,7 +414,7 @@ class IRtcConnection : public RefCountInterface {
   /**
    * Creates a data stream.
    *
-   * Each user can create up to five data streams during the lifecycle of an RTC connection.
+   * Each client can have up to five data streams simultaneously in a channel.
    *
    * @note Set both the `reliable` and `ordered` parameters as `true` or `false`. Do not set one as `true` and the other as `false`.
    *
@@ -434,9 +435,10 @@ class IRtcConnection : public RefCountInterface {
   /** Sends data stream messages to all users in a channel.
    *
    * @note This method has the following restrictions:
-   * - Up to 30 packets can be sent per second in a channel with a maximum size of 1 kB for each packet.
-   * - Each client can send up to 6 kB of data per second.
-   * - Each user can have up to five data streams simultaneously.
+   * - Each client within the channel can have up to five data channels simultaneously, with a total
+   * shared packet bitrate limit of 30 KB/s for all data channels.
+   * - Each data channel can send up to 60 packets per second, with each packet being a maximum of 1
+   * KB.
    *
    * @param streamId The ID of the sent data stream, returned in the \ref agora::rtc::IRtcConnection::createDataStream "createDataStream" method.
    * @param data The pointer to the sent data.
