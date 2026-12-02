@@ -30,11 +30,15 @@ not validate the public repository.
 
 ## Apple SDK source
 
-All four iOS projects and the macOS project declare
+All four iOS projects declare
 `https://download.agora.io/cocoapods/` before `https://cdn.cocoapods.org/` in their
 Podfiles. The Agora source provides the overseas SDK specs; the public CocoaPods CDN
 remains available for third-party pods. This overseas repository uses the Agora Maven
 and CocoaPods endpoints, not the Shengwang domestic endpoints.
+
+The 4.7.1 update applies to Android and iOS. macOS and Windows retain SDK 4.7.0
+because SDK 4.7.1 was not released for those platforms. The macOS Podfile retains
+its existing dependency source configuration.
 
 The iOS UIKit full project retains its local `sdk.podspec` release integration.
 Its declared sources apply to published pods, including the SDK when compile CI switches
