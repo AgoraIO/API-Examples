@@ -9,10 +9,10 @@ policy helpers and the release packaging scripts loaded by Jenkins.
 | `build/` | Jenkins platform Groovy entry points call packaging scripts, which use each project's `cloud_build.*` adapters. IPA entry points also depend on external Jenkins configuration. | Run the signing-preflight unit tests below; actual signing, private SDK injection and artifact verification belong to Jenkins. |
 | `policy/` | `repository-policy.yml` runs AI asset validation and native template lifecycle regressions; `.git-hooks/` supplies the local credential and commit-message checks. | Follow [AI validation](../../docs/ai/README.md) for venv setup and policy checks. |
 
-After creating the venv described above, run the packaging helper tests from the repository root:
+After creating the venv described above, run the packaging helper tests (signing preflight and public/local SDK dependency selection) from the repository root:
 
 ```bash
-.venv/bin/python -m unittest discover --start-directory .github/ci/build/tests --pattern 'test_check_ios_signing_assets.py'
+.venv/bin/python -m unittest discover --start-directory .github/ci/build/tests --pattern 'test_*.py'
 ```
 
 Keep the Jenkins entry point and `build/` paths stable: external jobs and existing scripts

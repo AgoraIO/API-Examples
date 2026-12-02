@@ -1,4 +1,5 @@
-import os, sys
+import re
+import sys
 
 def modfiy(path, sdk_flag):
     with open(path, 'r', encoding='utf-8') as file:
@@ -7,9 +8,11 @@ def modfiy(path, sdk_flag):
             if "pod 'Agora" in line:
                 if sdk_flag:
                     line = '\t'+"pod 'sdk', :path => '../../sdk.podspec'" + "\n"
+                else:
+                    # Without an SDK package, use the declared public pod and version.
+                    line = re.sub(r"^(\s*)#\s*(pod\s)", r"\1\2", line)
             elif "pod 'sdk" in line:
-                if sdk_flag:
-                     line = ""
+                line = ""
             elif 'sh .download_script' in line:
                 line = line.replace('true', 'false') + "\n"
             contents.append(line)
