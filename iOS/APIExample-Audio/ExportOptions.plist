@@ -7,20 +7,20 @@
 	<key>destination</key>
 	<string>export</string>
 	<key>method</key>
-	<string>release-testing</string>
+	<string>debugging</string>
 	<key>provisioningProfiles</key>
 	<dict>
 		<key>io.agora.api.examples.audio</key>
-		<string>apiexample_wildcard_adhoc</string>
+		<string>rte_team_ios</string>
 	</dict>
 	<key>signingCertificate</key>
-	<string>iPhone Distribution</string>
+	<string>Apple Development</string>
 	<key>signingStyle</key>
 	<string>manual</string>
 	<key>stripSwiftSymbols</key>
 	<true/>
 	<key>teamID</key>
-	<string>YS397FG5PA</string>
+	<string>56S4B84HA8</string>
 	<key>thinning</key>
 	<string>&lt;none&gt;</string>
 </dict>
